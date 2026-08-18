@@ -160,7 +160,7 @@ rm "$test_home/.local/state/omarchy/preinstalls-removed"
 pass "agent migrations install working wrappers without overriding the preinstall opt-out"
 
 omarchy-remove-preinstalls >/dev/null
-for command in omp grok crush; do
+for command in omp grok crush hermes; do
   [[ ! -e $test_home/.local/bin/$command ]] || fail "Remove Preinstalls deletes the $command lazy stub"
 done
 pass "Remove Preinstalls deletes every optional agent lazy stub"
@@ -220,6 +220,8 @@ declare -A expected_agents=(
   [gemini-cli]="gemini"
   [copilot]="copilot"
   [github-copilot]="copilot"
+  [hermes]="hermes"
+  [nous-hermes]="hermes"
 )
 
 declare -A expected_packages=(
@@ -232,6 +234,7 @@ declare -A expected_packages=(
   [grok]="$grok_package"
   [gemini]="gemini"
   [copilot]="copilot"
+  [hermes]="pipx:hermes-agent"
 )
 
 for selection in "${!expected_agents[@]}"; do
@@ -375,6 +378,7 @@ assert_launch crush crush run "Review this project"
 assert_launch grok grok --permission-mode bypassPermissions -- "Review this project"
 assert_launch gemini gemini --yolo --prompt-interactive "Review this project"
 assert_launch copilot copilot --allow-all --interactive "Review this project"
+assert_launch hermes hermes -z "Review this project"
 pass "agent launcher adapts initial prompts for every supported agent"
 
 assert_bypass pi pi
@@ -386,6 +390,7 @@ assert_bypass crush crush --yolo
 assert_bypass grok grok --permission-mode bypassPermissions
 assert_bypass gemini gemini --yolo
 assert_bypass copilot copilot --allow-all
+assert_bypass hermes hermes
 pass "agent launcher skips permission prompts for every supported agent"
 
 printf '%s\n' "opencode" >"$agent_file"
